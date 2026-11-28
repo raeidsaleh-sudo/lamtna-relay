@@ -3,16 +3,17 @@ const PORT = process.env.PORT || 3000;
 
 const server = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS, SOURCE, HEAD');
   res.setHeader('Access-Control-Allow-Headers', '*');
 
-  if (req.method === 'OPTIONS') { res.writeHead(200); return res.end(); }
+  if (req.method === 'OPTIONS') { res.writeHead(200); res.end(); return; }
 
   const proxy = http.request({
-    hostname: '142.4.217.230',
+    hostname: 'rcp.ultaserver.com',
     port: 8016,
-    path: '/',
-    method: 'GET',
-    headers: { 'User-Agent': 'Mozilla/5.0', 'Icy-MetaData': '1', 'Connection': 'keep-alive' }
+    path: req.url,
+    method: req.method,
+    headers: { ...req.headers, host: 'rcp.ultaserver.com:8016', connection: 'keep-alive' }
   }, (proxyRes) => {
     const headers = { ...proxyRes.headers };
     headers['access-control-allow-origin'] = '*';
