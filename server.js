@@ -1,33 +1,34 @@
+const express = require('express');
 const http = require('http');
+
+const app = express();
 const PORT = process.env.PORT || 3000;
 
-const server = http.createServer((req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS, SOURCE, HEAD');
-  res.setHeader('Access-Control-Allow-Headers', '*');
-
-  if (req.method === 'OPTIONS') { res.writeHead(200); res.end(); return; }
-
+app.use((req, res) => {
   const proxy = http.request({
     hostname: 'rcp.ultaserver.com',
     port: 8016,
     path: req.url,
-    method: req.method,
-    headers: { ...req.headers, host: 'rcp.ultaserver.com:8016', connection: 'keep-alive' }
+    method: 'GET',
+    headers: {
+      host: 'rcp.ultaserver.com:8016',
+      'user-agent': 'Mozilla/5.0',
+      'icy-metadata': '1',
+      'connection': 'keep-alive',
+      'cache-control': 'no-cache'
+    },
   }, (proxyRes) => {
-    const headers = { ...proxyRes.headers };
-    headers['access-control-allow-origin'] = '*';
-    delete headers['x-frame-options'];
-    res.writeHead(proxyRes.statusCode, headers);
+    res.writeHead(proxyRes.statusCode, proxyRes.headers);
     proxyRes.pipe(res);
   });
 
-  proxy.on('error', () => {
-    if (!res.headersSent) res.writeHead(502);
-    res.end('Relay error');
+  proxy.on('error', (err) => {
+    res.status(500).send('Relay error: ' + err.message);
   });
 
   req.pipe(proxy);
 });
 
-server.listen(PORT, () => console.log('Relay running on ' + PORT));
+app.listen(PORT, () => {
+  console.log('Relay running on port ' + PORT);
+});
