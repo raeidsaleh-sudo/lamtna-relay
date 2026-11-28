@@ -4,11 +4,12 @@ const server = http.createServer((req, res) => {
   const proxy = http.request({
     hostname: 'rcp.ultaserver.com',
     port: 8016,
-    path: '/',
+    path: '/stream/1',
     method: 'GET',
     headers: {
       host: 'rcp.ultaserver.com:8016',
-      'user-agent': 'Mozilla/5.0',
+      'user-agent': 'WinampMPEG/5.0',
+      'Accept': '*/*',
       'icy-metadata': '1'
     }
   }, (proxyRes) => {
